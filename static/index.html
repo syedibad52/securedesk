@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SecureDesk: Security Engineering Lab</title>
+  <meta name="description" content="Interactive security engineering lab demonstrating server-side input validation, salted PBKDF2 password hashing, and parameterized SQLite queries.">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#lab">
+        <span class="brand-mark" aria-hidden="true">SD</span>
+        <span>
+          SecureDesk
+          <small class="brand-sub">Security Engineering Lab</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#lab">Lab</a>
+        <a href="#audit">Audit</a>
+        <a href="#case">Case study</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>Build with AI. Secure by design.</h1>
+          <p class="lead">Test account validation, salted hashing, and SQLite queries in an isolated lab.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#lab">Launch security lab</a>
+          </div>
+        </div>
+        <aside class="instrument-panel" aria-label="Security overview">
+          <div class="instrument-head">
+            <span>Isolated demo environment</span>
+            <span class="status-chip">In-memory SQLite</span>
+          </div>
+          <ul class="control-list">
+            <li><span class="control-name">Input validation</span><span class="control-spec">Regex + bounds</span></li>
+            <li><span class="control-name">Secret handling</span><span class="control-spec">No hardcoded keys</span></li>
+            <li><span class="control-name">Password hashing</span><span class="control-spec">PBKDF2 600k</span></li>
+            <li><span class="control-name">Database queries</span><span class="control-spec">Parameterized SQL</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="metrics-band" aria-label="Lab scope">
+      <div class="container">
+        <div class="panels metrics-grid">
+          <article>
+            <strong class="metric-value">04</strong>
+            <span class="metric-label">Vulnerabilities reviewed</span>
+            <span class="metric-note">Before and after code comparisons</span>
+          </article>
+          <article>
+            <strong class="metric-value">0</strong>
+            <span class="metric-label">Persistent user accounts</span>
+            <span class="metric-note">Request-local memory discarded after run</span>
+          </article>
+          <article>
+            <strong class="metric-value">01</strong>
+            <span class="metric-label">Real-world case study</span>
+            <span class="metric-note">Dependency isolation and privacy</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Student account security lab</h2>
+            <p class="section-note">Register a fictional account and test a login in the same request. Do not enter real credentials.</p>
+          </div>
+          <span class="status-chip">Temporary data only</span>
+        </div>
+
+        <div class="panels lab-grid">
+          <article>
+            <form id="labform">
+              <div class="form-grid">
+                <div class="form-col">
+                  <h3>Create demo account</h3>
+                  <label for="username">Username</label>
+                  <input id="username" name="username" value="student_demo" required maxlength="128">
+                  <label for="password">Demo password</label>
+                  <input id="password" name="password" type="password" value="DemoOnly2026!" required maxlength="128" autocomplete="new-password">
+                </div>
+                <div class="form-col">
+                  <h3>Test sign-in</h3>
+                  <label for="login_username">Username</label>
+                  <input id="login_username" name="login_username" value="student_demo" required maxlength="128">
+                  <label for="login_password">Demo password</label>
+                  <input id="login_password" name="login_password" type="password" value="DemoOnly2026!" required maxlength="128" autocomplete="off">
+                </div>
+              </div>
+              <div class="lab-actions">
+                <button class="btn btn--primary" type="submit" id="run">Run security check</button>
+                <div class="presets">
+                  <button class="preset-btn" type="button" data-test="valid">Valid login</button>
+                  <button class="preset-btn" type="button" data-test="wrong">Wrong password</button>
+                  <button class="preset-btn" type="button" data-test="invalid">Invalid input</button>
+                  <button class="preset-btn" type="button" data-test="short">Short password</button>
+                </div>
+              </div>
+            </form>
+          </article>
+
+          <article class="results" aria-live="polite">
+            <h3 id="resultTitle">Ready to test</h3>
+            <p id="resultText">Select a test preset or enter fictional credentials, then run the security check.</p>
+            <ul id="checks"></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="audit" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Vulnerability audit</h2>
+            <p class="section-note">Common flaws found in AI-generated authentication code and their corrected implementations.</p>
+          </div>
+        </div>
+
+        <div class="panels audit-grid">
+          <article>
+            <div class="audit-head">
+              <h3>Hardcoded credentials</h3>
+              <span class="risk-badge">HIGH 01</span>
+            </div>
+            <p class="audit-desc">Secrets in source code can be copied or leaked through version control.</p>
+            <span class="diff-label">Before (illustrative)</span>
+            <pre class="diff-before">ADMIN_PASSWORD = "demo123"</pre>
+            <span class="diff-label">After</span>
+            <pre class="diff-after"># No privileged account in this demo.
+# For real secrets, use environment variables.</pre>
+          </article>
+
+          <article>
+            <div class="audit-head">
+              <h3>Improper input validation</h3>
+              <span class="risk-badge">HIGH 02</span>
+            </div>
+            <p class="audit-desc">Unexpected or oversized inputs can break application assumptions.</p>
+            <span class="diff-label">Before</span>
+            <pre class="diff-before">username = data['username']</pre>
+            <span class="diff-label">After</span>
+            <pre class="diff-after">if not USERNAME.fullmatch(username):
+    raise ValueError('Invalid username')</pre>
+          </article>
+
+          <article>
+            <div class="audit-head">
+              <h3>Insecure password storage</h3>
+              <span class="risk-badge">HIGH 03</span>
+            </div>
+            <p class="audit-desc">Plaintext passwords expose users when storage is compromised.</p>
+            <span class="diff-label">Before</span>
+            <pre class="diff-before">record = (username, password)</pre>
+            <span class="diff-label">After</span>
+            <pre class="diff-after">salt, digest = hash_password(password)
+# PBKDF2-SHA256; random salt</pre>
+          </article>
+
+          <article>
+            <div class="audit-head">
+              <h3>SQL injection</h3>
+              <span class="risk-badge">HIGH 04</span>
+            </div>
+            <p class="audit-desc">Concatenating user input into SQL can change the query’s meaning.</p>
+            <span class="diff-label">Before (not executed)</span>
+            <pre class="diff-before">query = "SELECT * FROM accounts WHERE username='" + username + "'"</pre>
+            <span class="diff-label">After</span>
+            <pre class="diff-after">db.execute('SELECT salt, digest FROM accounts WHERE username = ?',
+           (login_username,))</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="case" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Case study: ChatGPT privacy incident</h2>
+            <p class="section-note">20 March 2023: dependency isolation and responsible disclosure.</p>
+          </div>
+        </div>
+
+        <div class="panels case-grid">
+          <article>
+            <h3>When a software dependency compromised privacy</h3>
+            <p>A bug in an open-source library allowed some ChatGPT users to see other users’ chat titles. OpenAI also reported possible exposure of limited payment-related information for 1.2% of active Plus subscribers during a specific nine-hour window.</p>
+          </article>
+          <article>
+            <h3>Lessons for AI-assisted developers</h3>
+            <p>Review dependencies, test isolation between users, avoid collecting unnecessary data, disclose incidents responsibly and independently verify AI-generated code. This demo uses a separate temporary database for every request.</p>
+            <a class="case-link" href="https://openai.com/index/march-20-chatgpt-outage/" target="_blank" rel="noopener noreferrer">Read the original incident report</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Professional development practices</h2>
+          </div>
+        </div>
+        <div class="panels practice-grid">
+          <article>
+            <h3>Human review</h3>
+            <p>AI suggestions are drafts, not guarantees. Check security and accuracy before release.</p>
+          </article>
+          <article>
+            <h3>Modular code</h3>
+            <p>Separate the UI, HTTP adapter, database logic and automated tests.</p>
+          </article>
+          <article>
+            <h3>Privacy first</h3>
+            <p>Use fictional data, avoid real passwords, document limitations and respect licenses.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h3>SecureDesk</h3>
+        <p>Educational security demonstration, not production authentication.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Sections</h3>
+        <ul class="footer-links">
+          <li><a href="#lab">Security lab</a></li>
+          <li><a href="#audit">Vulnerability audit</a></li>
+          <li><a href="#case">Case study</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Environment</h3>
+        <p>Request-local SQLite with PBKDF2-SHA256 verification and strict CSP headers.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

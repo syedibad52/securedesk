@@ -1,0 +1,8 @@
+GET /: 200, dashboard served
+GET /static/style.css: 200
+GET /static/app.js: 200
+Valid login: HTTP 200 | Demo login accepted.
+Wrong password: HTTP 200 | Invalid username or password.
+Invalid input: HTTP 400 | Login username rejected by input validation.
+Short password: HTTP 400 | Registration password must contain 12–128 characters.
+7 HTTP checks passed.

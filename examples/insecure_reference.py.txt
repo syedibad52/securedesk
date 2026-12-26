@@ -1,0 +1,13 @@
+# EDUCATIONAL BEFORE VERSION — never deploy or execute against real data.
+# This illustrative code is intentionally not part of the application.
+ADMIN_PASSWORD = 'demo123'  # fictional hardcoded credential
+
+def register_bad(db, username, password):
+    # No validation; plaintext storage.
+    db.execute('INSERT INTO accounts VALUES (?, ?)', (username, password))
+
+def login_bad(db, username, password):
+    # Unsafe string construction; illustrative only.
+    query = "SELECT password FROM accounts WHERE username='" + username + "'"
+    row = db.execute(query).fetchone()
+    return row is not None and row[0] == password
